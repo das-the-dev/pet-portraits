@@ -10,6 +10,7 @@ import {
   depositFraction,
   maxPets,
   additionalPetPrice,
+  shippingPrice,
 } from "@/lib/pricing";
 
 const CLOUDINARY_CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
@@ -68,9 +69,20 @@ export function CommissionForm() {
     e.preventDefault();
     setError("");
 
+    if (!photo) {
+      setError("Please upload a photo of your pet before checkout.");
+      return;
+    }
+
     setSubmitting(true);
     try {
       const photoUrl = await uploadPhoto();
+      if (!photoUrl) {
+        setError(
+          "Couldn't upload your photo. Please try again, or choose a different image.",
+        );
+        return;
+      }
 
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -278,8 +290,13 @@ export function CommissionForm() {
                 accent
               />
             )}
+            <Row label="US shipping" value={formatUSD(shippingPrice)} />
             <div className="border-t border-line pt-3">
-              <Row label="Total due" value={formatUSD(quote.total)} bold />
+              <Row
+                label="Total due"
+                value={formatUSD(quote.total + shippingPrice)}
+                bold
+              />
             </div>
           </dl>
 

@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
-import { calculateQuote, formatUSD, sizeOptions, maxPets } from "@/lib/pricing";
+import {
+  calculateQuote,
+  formatUSD,
+  sizeOptions,
+  maxPets,
+  shippingPrice,
+} from "@/lib/pricing";
 import { site } from "@/lib/site";
 
 /*
@@ -33,6 +39,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please choose a size." }, { status: 400 });
   }
 
+  if (!photoUrl) {
+    return NextResponse.json(
+      { error: "Please upload a photo of your pet." },
+      { status: 400 },
+    );
+  }
+
   const quote = calculateQuote({ sizeId, petCount, memorial });
 
   if (!secret) {
@@ -54,6 +67,18 @@ export async function POST(req: Request) {
       shipping_address_collection: {
         allowed_countries: ["US"],
       },
+      shipping_options: [
+        {
+          shipping_rate_data: {
+            type: "fixed_amount",
+            fixed_amount: {
+              amount: shippingPrice * 100,
+              currency: "usd",
+            },
+            display_name: "US shipping",
+          },
+        },
+      ],
       phone_number_collection: {
         enabled: true,
       },
@@ -77,7 +102,9 @@ export async function POST(req: Request) {
         petCount: String(petCount),
         signature,
         memorial: memorial ? "yes" : "no",
-        total: formatUSD(quote.total),
+        total: formatUSD(quote.total + shippingPrice),
+        portraitTotal: formatUSD(quote.total),
+        shipping: formatUSD(shippingPrice),
         notes,
         photoUrl,
         studio: site.name,

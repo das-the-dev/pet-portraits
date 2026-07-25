@@ -12,11 +12,13 @@ export type SizeOption = {
   price: number;
 };
 
-// Base price for a single-pet portrait at each size.
-// Price includes US shipping (materials, packaging, and postage).
+// Base price for a single-pet portrait at each size (does not include shipping).
 export const sizeOptions: SizeOption[] = [
-  { id: "small", label: '8" × 10"', dimensions: '8" × 10"', price: 200 },
+  { id: "small", label: '8" × 10"', dimensions: '8" × 10"', price: 190 },
 ];
+
+// Flat US shipping charged separately in Stripe Checkout.
+export const shippingPrice = 12;
 
 // The most pets you'll draw together in one portrait.
 export const maxPets = 3;
@@ -38,6 +40,7 @@ export type Quote = {
   subtotal: number;
   discount: number;
   total: number;
+  shipping: number;
   depositDue: number;
 };
 
@@ -55,7 +58,15 @@ export function calculateQuote(opts: {
     : 0;
   const total = subtotal - discount;
   const depositDue = Math.round(total * depositFraction);
-  return { base: size.price, additionalPets, subtotal, discount, total, depositDue };
+  return {
+    base: size.price,
+    additionalPets,
+    subtotal,
+    discount,
+    total,
+    shipping: shippingPrice,
+    depositDue,
+  };
 }
 
 export function formatUSD(amount: number): string {
