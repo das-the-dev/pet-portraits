@@ -12,6 +12,7 @@
   --color-terracotta-bright: #ddb8c4;
   --color-sage: #d4c0c8;
   --color-line: #ebe2de;
+  --color-alert: #c56b7a;
 
   --font-display: var(--font-display), Georgia, serif;
   --font-sans: var(--font-sans), system-ui, sans-serif;

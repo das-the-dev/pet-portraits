@@ -7,7 +7,6 @@ import {
   calculateQuote,
   formatUSD,
   memorialDiscountPercent,
-  depositFraction,
   maxPets,
   additionalPetPrice,
   shippingPrice,
@@ -29,6 +28,7 @@ export function CommissionForm() {
   const [dragOver, setDragOver] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [photoMissing, setPhotoMissing] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -41,9 +41,11 @@ export function CommissionForm() {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       setError("Please choose an image file (JPG, PNG, etc.).");
+      setPhotoMissing(true);
       return;
     }
     setError("");
+    setPhotoMissing(false);
     setPhoto(file);
     setPhotoPreview(URL.createObjectURL(file));
   }
@@ -71,6 +73,7 @@ export function CommissionForm() {
 
     if (!photo) {
       setError("Please upload a photo of your pet before checkout.");
+      setPhotoMissing(true);
       return;
     }
 
@@ -81,8 +84,10 @@ export function CommissionForm() {
         setError(
           "Couldn't upload your photo. Please try again, or choose a different image.",
         );
+        setPhotoMissing(true);
         return;
       }
+      setPhotoMissing(false);
 
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -176,7 +181,11 @@ export function CommissionForm() {
             onChange={(e) => handleFile(e.target.files?.[0])}
           />
           {photoPreview ? (
-            <div className="flex items-center gap-4 rounded-xl border border-line bg-cream p-4">
+            <div
+              className={`flex items-center gap-4 rounded-xl border bg-cream p-4 ${
+                photoMissing ? "border-alert" : "border-line"
+              }`}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={photoPreview}
@@ -215,16 +224,29 @@ export function CommissionForm() {
                 handleFile(e.dataTransfer.files?.[0]);
               }}
               className={`flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
-                dragOver
-                  ? "border-terracotta bg-terracotta/5"
-                  : "border-line bg-cream hover:border-ink/30"
+                photoMissing
+                  ? "border-alert bg-alert/10"
+                  : dragOver
+                    ? "border-terracotta bg-terracotta/5"
+                    : "border-line bg-cream hover:border-ink/30"
               }`}
             >
-              <ImagePlus className="text-terracotta" size={28} />
-              <span className="text-sm font-medium text-ink">
+              <ImagePlus
+                className={photoMissing ? "text-alert" : "text-terracotta"}
+                size={28}
+              />
+              <span
+                className={`text-sm font-medium ${
+                  photoMissing ? "text-alert" : "text-ink"
+                }`}
+              >
                 Drag a photo here, or click to choose
               </span>
-              <span className="max-w-sm text-xs text-ink-soft">
+              <span
+                className={`max-w-sm text-xs ${
+                  photoMissing ? "text-alert/80" : "text-ink-soft"
+                }`}
+              >
                 Please use a clear photo of your pet taken at a good angle and in
                 the best lighting possible. Natural daylight, facing the camera,
                 gives me the most detail to work from.
@@ -301,7 +323,7 @@ export function CommissionForm() {
           </dl>
 
           {error && (
-            <p className="mt-4 rounded-lg bg-terracotta/10 px-3 py-2 text-sm text-terracotta">
+            <p className="mt-4 rounded-lg bg-alert/10 px-3 py-2 text-sm text-alert">
               {error}
             </p>
           )}
