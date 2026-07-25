@@ -39,8 +39,13 @@ export function CommissionForm() {
 
   function handleFile(file?: File | null) {
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setError("Please choose an image file (JPG, PNG, etc.).");
+    const type = (file.type || "").toLowerCase();
+    const name = file.name.toLowerCase();
+    const looksLikeImage =
+      type.startsWith("image/") ||
+      /\.(jpe?g|png|webp|gif|heic|heif)$/.test(name);
+    if (!looksLikeImage) {
+      setError("Please choose an image file (JPG or PNG works best).");
       setPhotoMissing(true);
       return;
     }
