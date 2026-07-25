@@ -50,8 +50,24 @@ export function CommissionForm() {
     setPhotoPreview(URL.createObjectURL(file));
   }
 
-  async function uploadPhoto(): Promise<string> {
-    if (!photo || !CLOUDINARY_CLOUD || !CLOUDINARY_PRESET) return "";
+  async function uploadPhoto(): Promise<{ url: string; error?: string }> {
+    if (!CLOUDINARY_CLOUD || !CLOUDINARY_PRESET) {
+      return {
+        url: "",
+        error:
+          "Photo upload isn’t configured on this site yet. Please try again later.",
+      };
+    }
+    if (!photo) {
+      return { url: "", error: "Please upload a photo of your pet." };
+    }
+    // Cloudinary free unsigned uploads reject very large files; keep under ~10MB
+    if (photo.size > 10 * 1024 * 1024) {
+      return {
+        url: "",
+        error: "That photo is too large. Please use an image under 10 MB.",
+      };
+    }
     const fd = new FormData();
     fd.append("file", photo);
     fd.append("upload_preset", CLOUDINARY_PRESET);
@@ -61,9 +77,19 @@ export function CommissionForm() {
         { method: "POST", body: fd },
       );
       const j = await r.json();
-      return j.secure_url ?? "";
+      if (!r.ok || !j.secure_url) {
+        const msg =
+          typeof j?.error?.message === "string"
+            ? j.error.message
+            : "Couldn't upload your photo. Please try again.";
+        return { url: "", error: msg };
+      }
+      return { url: j.secure_url as string };
     } catch {
-      return "";
+      return {
+        url: "",
+        error: "Couldn't upload your photo. Please check your connection and try again.",
+      };
     }
   }
 
@@ -79,10 +105,11 @@ export function CommissionForm() {
 
     setSubmitting(true);
     try {
-      const photoUrl = await uploadPhoto();
-      if (!photoUrl) {
+      const uploaded = await uploadPhoto();
+      if (!uploaded.url) {
         setError(
-          "Couldn't upload your photo. Please try again, or choose a different image.",
+          uploaded.error ??
+            "Couldn't upload your photo. Please try again, or choose a different image.",
         );
         setPhotoMissing(true);
         return;
@@ -98,7 +125,7 @@ export function CommissionForm() {
           signature,
           memorial,
           notes,
-          photoUrl,
+          photoUrl: uploaded.url,
         }),
       });
       const data = await res.json();
