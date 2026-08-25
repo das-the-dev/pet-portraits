@@ -55,6 +55,9 @@ const OVERRIDES: Record<string, Override> = {
   "04-yorkshire-terrier": { name: "Shadow" },
   "06-red-stag": { name: "Elk" },
   "07-mountain-lion": { zoom: 1.32, position: "50% 42%" },
+  "08-german-shepherd": { name: "German Shepherd" },
+  "09-pit-bull": { name: "Pit Bull" },
+  "10-odin": { name: "Odin" },
 };
 
 const PORTFOLIO_DIR = path.join(process.cwd(), "public", "portfolio");

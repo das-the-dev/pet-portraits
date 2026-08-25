@@ -16,7 +16,7 @@ export const site = {
     "I create detailed, lifelike colored pencil portraits that capture the soul and personality of your pet.",
 
   // Kept private — not shown on the website. Order emails use Web3Forms.
-  email: "hadassahdavis@icloud.com",
+  email: "hello@petportraitsbyhadassah.com",
 
   // Optional social links (leave a value empty "" to hide it).
   social: {
