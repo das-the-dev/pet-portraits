@@ -53,8 +53,6 @@ const OVERRIDES: Record<string, Override> = {
   "02-cricket": { name: "Cricket" },
   "03-chihuahua": { name: "Pip", zoom: 1.22, position: "42% 50%" },
   "04-yorkshire-terrier": { name: "Shadow" },
-  "08-german-shepherd": { name: "German Shepherd" },
-  "09-pit-bull": { name: "Pit Bull" },
   "10-odin": { name: "Odin" },
   "11-purro": { name: "Purro" },
 };
